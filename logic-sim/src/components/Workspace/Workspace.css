@@ -1,0 +1,9 @@
+.workspace {
+    background-image: url(grid6.png);
+    background-repeat: repeat;
+    background-position: 0 0;
+    max-width: 100%;
+    overflow-x: hidden;
+    max-height: 100%;
+    overflow-y: hidden;
+}
