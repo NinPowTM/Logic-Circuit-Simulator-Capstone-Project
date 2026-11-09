@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Collapse } from 'react-collapse';
+import "./SidebarCategories.css";
 import { SidebarAnd, SidebarNand, SidebarOr, SidebarNor, SidebarBuffer, SidebarNot, SidebarXor, SidebarXnor, SidebarSwitch, SidebarButton, SidebarLow, SidebarHigh, SidebarLight } from './SidebarElements';
 
 export function SidebarGateCategory() {
@@ -34,21 +35,45 @@ export function SidebarGateCategory() {
                     border: '6px solid #ddd',
                     borderRadius: '0px'
                 }}>
-                    <div style={{ position: 'relative', marginBottom: '10px' }}>
-                        <SidebarAnd />
-                        <SidebarNand />
+                    <div className="category">
+                        <ul className="category-element">
+                            <li>
+                                <SidebarAnd />
+                            </li>
+                            <li>
+                                <SidebarNand />
+                            </li>
+                        </ul>
                     </div>
-                    <div style={{ position: 'relative', marginBottom: '10px' }}>
-                        <SidebarOr />
-                        <SidebarNor />
+                    <div className="category">
+                        <ul className="category-element">
+                            <li>
+                                <SidebarOr />
+                            </li>
+                            <li>
+                                <SidebarNor />
+                            </li>
+                        </ul>
                     </div>
-                    <div style={{ position: 'relative', marginBottom: '10px' }}>
-                        <SidebarBuffer />
-                        <SidebarNot />
+                    <div className="category">
+                        <ul className="category-element">
+                            <li>
+                                <SidebarBuffer />
+                            </li>
+                            <li>
+                                <SidebarNot />
+                            </li>
+                        </ul>
                     </div>
-                    <div style={{ position: 'relative', marginBottom: '10px' }}>
-                        <SidebarXor />
-                        <SidebarXnor />
+                    <div className="category">
+                        <ul className="category-element">
+                            <li style={{ position: 'relative', right: '8px' }}>
+                                <SidebarXor />
+                            </li>
+                            <li style={{ position: 'relative', right: '20px' }}>
+                                <SidebarXnor />
+                            </li>
+                        </ul>
                     </div>
                 </div>
             </Collapse>
@@ -88,13 +113,25 @@ export function SidebarInputCategory() {
                     border: '6px solid #ddd',
                     borderRadius: '4px'
                 }}>
-                    <div style={{ position: 'relative', marginBottom: '10px'}}>
-                        <SidebarSwitch />
-                        <SidebarButton />
+                    <div className="category">
+                        <ul className="category-element">
+                          <li style={{ position: 'relative', right: '16px' }}>
+                                <SidebarSwitch />
+                          </li>
+                          <li style={{ position: 'relative', right: '28px' }}>
+                                <SidebarButton />
+                          </li>
+                        </ul>
                     </div>
-                    <div style={{ position: 'relative', marginBottom: '10px'}}>
-                        <SidebarLow />
-                        <SidebarHigh />
+                    <div className="category">
+                        <ul className="category-element">
+                            <li style={{ position: 'relative', right: '10px' }}>
+                                <SidebarLow />
+                            </li>
+                            <li style={{ position: 'relative', right: '12px' }}>
+                                <SidebarHigh />
+                            </li>
+                        </ul>
                     </div>
                 </div>
             </Collapse>
@@ -134,8 +171,12 @@ export function SidebarOutputCategory() {
                     border: '6px solid #ddd',
                     borderRadius: '4px'
                 }}>
-                    <div style={{ position: 'relative', marginBottom: '10px'}}>
-                        <SidebarLight />
+                    <div className="category">
+                        <ul className="category-element">
+                            <li style={{ position: 'relative', right: '14px' }}>
+                                <SidebarLight />
+                            </li>
+                        </ul>
                     </div>
                 </div>
             </Collapse>
