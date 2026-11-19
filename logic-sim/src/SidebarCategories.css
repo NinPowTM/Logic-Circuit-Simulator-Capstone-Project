@@ -1,0 +1,17 @@
+.category {
+    position: relative;
+    margin-bottom: 10px;
+}
+
+
+.category .category-element {
+    list-style-type: none;
+    display: flex;
+    margin: 0;
+    padding: 0;
+}
+
+.category .category-element li {
+    margin-left: 2rem;
+    margin-right: 1rem;
+}
