@@ -16,7 +16,7 @@ import buttonoff from "./images/buttonoff.png";
 import lowsignal from "./images/lowsignal.png";
 import highsignal from "./images/highsignal.png";
 import lightbulboff from "./images/lightbulboff.png";
-import React, {useState} from "react";
+import React, { useState, useEffect } from "react";
 import { slide as Menu } from 'react-burger-menu';
 import { Collapse } from 'react-collapse';
 
@@ -310,16 +310,28 @@ function Navbar() {
 function Workspace() {
 
     const COMPONENT_TYPES = {
-        AND: {label: "AND", inputs: 2, evaluate: ([a, b]) => a && b},
-        OR: {label: "OR", inputs: 2, evaluate: ([a, b]) => a || b},
-        NOT: {label: "NOT", inputs: 1, evaluate: ([a]) => !a},
-        XOR: {label: "XOR", inputs: 2, evaluate: ([a, b]) => a !== b},
+        AND:    { label: "AND",    inputs: 2, hasOutput: true,  evaluate: ([a, b]) => a && b },
+        NAND:    { label: "NAND",    inputs: 2, hasOutput: true,  evaluate: ([a, b]) => !(a && b) },
+        OR:     { label: "OR",     inputs: 2, hasOutput: true,  evaluate: ([a, b]) => a || b },
+        NOR:     { label: "NOR",     inputs: 2, hasOutput: true,  evaluate: ([a, b]) => !(a || b) },
+        BUFFER:    { label: "Buffer",    inputs: 1, hasOutput: true,  evaluate: ([a]) => a },
+        NOT:    { label: "NOT",    inputs: 1, hasOutput: true,  evaluate: ([a]) => !a },
+        XOR:    { label: "XOR",    inputs: 2, hasOutput: true,  evaluate: ([a, b]) => a !== b },
+        XNOR:    { label: "XNOR",    inputs: 2, hasOutput: true,  evaluate: ([a, b]) => !(a !== b) },
+        BUTTON: { label: "Button", inputs: 0, hasOutput: true,  evaluate: (inputs, component) => component.pressed },
+        LIGHT:  { label: "Light",  inputs: 1, hasOutput: false, evaluate: ([a]) => a },
+        SWITCH:   { label: "Switch",   inputs: 0, hasOutput: true, evaluate: (inputs, component) => component.on },
+        LOW: { label: "0", inputs: 0, hasOutput: true, evaluate: () => false },
+        HIGH: { label: "1", inputs: 0, hasOutput: true, evaluate: () => true },
+        TIMED:    { label: "Timed",    inputs: 0, hasOutput: true, evaluate: (inputs, component, seconds) => seconds % 3 === 0 },
     };
+    const SHOWS_STATE = ["LIGHT", "SWITCH", "TIMED"];
 
     const BOX_WIDTH = 80;
     const BOX_HEIGHT = 50;
     const PIN_SIZE = 12;
     const PIN_GRAB_DISTANCE = 15;
+    const CLICK_WIGGLE = 3;
 
     const [isOpenLogic, setIsOpenLogic] = useState(true);
     const [isOpenInput, setIsOpenInput] = useState(true);
@@ -328,93 +340,96 @@ function Workspace() {
 
     function SidebarAnd() {
         return (
-            <img onClick={() => addComponent(COMPONENT_TYPES.AND.label)} src={andMain} alt="" height={64} width={64}  />
+            <img onClick={() => addComponent("AND")} src={andMain} alt="" height={64} width={64}  />
         );
     }
 
     function SidebarNand() {
         return (
-            <img src={nandMain} alt="" height={64} width={76} />
+            <img onClick={() => addComponent("NAND")} src={nandMain} alt="" height={64} width={76} />
         );
     }
 
     function SidebarOr() {
         return (
-            <img onClick={() => addComponent(COMPONENT_TYPES.OR.label)} src={orMain} alt="" height={64} width={64} />
+            <img onClick={() => addComponent("OR")} src={orMain} alt="" height={64} width={64} />
         );
     }
 
     function SidebarNor() {
         return (
-            <img src={norMain} alt="" height={64} width={76} />
+            <img onClick={() => addComponent("NOR")}  src={norMain} alt="" height={64} width={76} />
         );
     }
 
     function SidebarBuffer() {
         return (
-            <img src={bufferMain} alt="" height={64} width={64} />
+            <img onClick={() => addComponent("BUFFER")}   src={bufferMain} alt="" height={64} width={64} />
         );
     }
 
     function SidebarNot() {
         return (
-            <img onClick={() => addComponent(COMPONENT_TYPES.NOT.label)} src={notMain} alt="" height={64} width={76} />
+            <img onClick={() => addComponent("NOT")} src={notMain} alt="" height={64} width={76} />
         );
     }
 
     function SidebarXor() {
         return (
-            <img onClick={() => addComponent(COMPONENT_TYPES.XOR.label)} src={xorMain} alt="" height={64} width={76} />
+            <img onClick={() => addComponent("XOR")} src={xorMain} alt="" height={64} width={76} />
         );
     }
 
     function SidebarXnor() {
         return (
-            <img src={xnorMain} alt="" height={64} width={88} />
+            <img onClick={() => addComponent("XNOR")} src={xnorMain} alt="" height={64} width={88} />
         );
     }
 
     function SidebarSwitch() {
         return (
-            <img src={switchoff} alt="" height={64} width={80} />
+            <img onClick={() => addComponent("SWITCH")} src={switchoff} alt="" height={64} width={80} />
         );
     }
 
     function SidebarButton() {
         return (
-            <img src={buttonoff} alt="" height={64} width={64} />
+            <img onClick={() => addComponent("BUTTON")} src={buttonoff} alt="" height={64} width={64} />
         );
     }
 
     function SidebarLow() {
         return (
-            <img src={lowsignal} alt="" height={64} width={64} />
+            <img onClick={() => addComponent("LOW")}  src={lowsignal} alt="" height={64} width={64} />
         );
     }
 
     function SidebarHigh() {
         return (
-            <img src={highsignal} alt="" height={64} width={64} />
+            <img onClick={() => addComponent("HIGH")} src={highsignal} alt="" height={64} width={64} />
         );
     }
 
     function SidebarLight() {
         return (
-            <img src={lightbulboff} alt="" height={64} width={64} />
+            <img onClick={() => addComponent("LIGHT")} src={lightbulboff} alt="" height={64} width={64} />
         );
     }
 
+    // Height of an input dot within the box. Dots are spaced evenly down the left edge.
     function inputPinY(index, count) {
         return (BOX_HEIGHT * (index + 1)) / (count + 1);
     }
 
+    // Where an input dot is on the workspace
     function getInputPin(component, index) {
         const count = COMPONENT_TYPES[component.type].inputs;
-        return {x: component.x, y: component.y + inputPinY(index, count)};
+        return { x: component.x, y: component.y + inputPinY(index, count) };
     }
 
+    // Where the output dot is on the workspace
     function getOutputPin(component) {
-        return {x: component.x + BOX_WIDTH, y: component.y + BOX_HEIGHT / 2};
+        return { x: component.x + BOX_WIDTH, y: component.y + BOX_HEIGHT / 2 };
     }
 
     const pinStyle = {
@@ -427,8 +442,8 @@ function Workspace() {
         border: "2px solid black",
     };
 
-    // how a component looks like
-    function ComponentBox({type, style, onClick, onMouseDown, onOutputMouseDown}) {
+    // how a component looks like. "lit" is only used by the light.
+    function ComponentBox({ type, lit, style, onClick, onMouseDown, onOutputMouseDown }) {
         const inputCount = COMPONENT_TYPES[type].inputs;
 
         return (
@@ -436,11 +451,11 @@ function Workspace() {
                 onClick={onClick}
                 onMouseDown={onMouseDown}
                 style={{
-                    position: "relative",
+                    position: "relative", // so the dots can be placed on the box's edges
                     width: BOX_WIDTH + "px",
                     height: BOX_HEIGHT + "px",
-                    backgroundColor: "gray",
-                    color: "white",
+                    backgroundColor: lit ? "yellow" : "gray",
+                    color: lit ? "black" : "white",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -450,7 +465,8 @@ function Workspace() {
             >
                 {COMPONENT_TYPES[type].label}
 
-                {Array.from({length: inputCount}, (_, index) => (
+                {/* input dots, left edge */}
+                {Array.from({ length: inputCount }, (_, index) => (
                     <div
                         key={index}
                         style={{
@@ -461,15 +477,17 @@ function Workspace() {
                     />
                 ))}
 
-                <div
-                    onMouseDown={onOutputMouseDown}
-                    style={{
-                        ...pinStyle,
-                        right: -PIN_SIZE / 2,
-                        top: BOX_HEIGHT / 2 - PIN_SIZE / 2,
-                        cursor: onOutputMouseDown ? "crosshair" : undefined,
-                    }}
-                />
+                {COMPONENT_TYPES[type].hasOutput && (
+                    <div
+                        onMouseDown={onOutputMouseDown}
+                        style={{
+                            ...pinStyle,
+                            right: -PIN_SIZE / 2,
+                            top: BOX_HEIGHT / 2 - PIN_SIZE / 2,
+                            cursor: onOutputMouseDown ? "crosshair" : undefined,
+                        }}
+                    />
+                )}
             </div>
         );
     }
@@ -477,6 +495,12 @@ function Workspace() {
     const [components, setComponents] = useState([]);
     const [connections, setConnections] = useState([]);
     const [pendingLine, setPendingLine] = useState(null);
+    const [seconds, setSeconds] = useState(0);
+
+    useEffect(() => {
+        const timer = setInterval(() => setSeconds((s) => s + 1), 1000);
+        return () => clearInterval(timer);
+    }, []);
 
     function addComponent(type) {
         const newComponent = {
@@ -484,15 +508,17 @@ function Workspace() {
             type: type,
             x: 800,
             y: 300,
+            pressed: false,
+            on: false, // NEW CODE START NEW CODE END
         };
 
         setComponents([...components, newComponent]);
     }
 
-    function moveComponent(id, x, y) {
+    function updateComponent(id, changes) {
         setComponents((previous) =>
             previous.map((component) =>
-                component.id === id ? {...component, x: x, y: y} : component
+                component.id === id ? { ...component, ...changes } : component
             )
         );
     }
@@ -500,12 +526,33 @@ function Workspace() {
     function startDrag(event, component) {
         const startX = event.clientX - component.x;
         const startY = event.clientY - component.y;
+        const isButton = component.type === "BUTTON";
+        const isSwitch = component.type === "SWITCH";
+        let moved = false;
+
+        // pressing a button sends its signal for as long as the mouse is held down
+        if (isButton) updateComponent(component.id, { pressed: true });
 
         function move(event) {
-            moveComponent(component.id, event.clientX - startX, event.clientY - startY);
+            const x = event.clientX - startX;
+            const y = event.clientY - startY;
+            const changes = { x: x, y: y };
+
+            // if the mouse has moved more than a wiggle, this is a drag, not a press
+            if (isButton && Math.hypot(x - component.x, y - component.y) > CLICK_WIGGLE) {
+                changes.pressed = false;
+            }
+
+            if (Math.hypot(x - component.x, y - component.y) > CLICK_WIGGLE) {
+                moved = true;
+            }
+
+            updateComponent(component.id, changes);
         }
 
         function stop() {
+            if (isButton) updateComponent(component.id, { pressed: false });
+            if (isSwitch && !moved) updateComponent(component.id, { on: !component.on });
             document.removeEventListener("mousemove", move);
             document.removeEventListener("mouseup", stop);
         }
@@ -514,6 +561,22 @@ function Workspace() {
         document.addEventListener("mouseup", stop);
     }
 
+    function outputOf(component, seen = []) {
+        if (seen.includes(component.id)) return false;
+
+        const inputValues = [];
+        for (let pin = 0; pin < COMPONENT_TYPES[component.type].inputs; pin++) {
+            const wire = connections.find(
+                (c) => c.toId === component.id && c.toPin === pin
+            );
+            const source = wire && components.find((c) => c.id === wire.fromId);
+            inputValues.push(source ? outputOf(source, [...seen, component.id]) : false);
+        }
+
+        return COMPONENT_TYPES[component.type].evaluate(inputValues, component, seconds);
+    }
+
+    // Look for an input dot near the given spot (ignoring the component we started from)
     function findInputPinNear(x, y, ignoreId) {
         for (const component of components) {
             if (component.id === ignoreId) continue;
@@ -523,7 +586,7 @@ function Workspace() {
                 const spot = getInputPin(component, pin);
                 const distance = Math.hypot(spot.x - x, spot.y - y);
                 if (distance < PIN_GRAB_DISTANCE) {
-                    return {componentId: component.id, pin: pin};
+                    return { componentId: component.id, pin: pin };
                 }
             }
         }
@@ -531,13 +594,13 @@ function Workspace() {
     }
 
     function startConnecting(event, fromComponent) {
-        event.stopPropagation();
+        event.stopPropagation(); // otherwise this would also start dragging the component
         const start = getOutputPin(fromComponent);
 
-        setPendingLine({from: start, to: {x: event.clientX, y: event.clientY}});
+        setPendingLine({ from: start, to: { x: event.clientX, y: event.clientY } });
 
         function follow(event) {
-            setPendingLine({from: start, to: {x: event.clientX, y: event.clientY}});
+            setPendingLine({ from: start, to: { x: event.clientX, y: event.clientY } });
         }
 
         function release(event) {
@@ -546,9 +609,10 @@ function Workspace() {
             setPendingLine(null);
 
             const target = findInputPinNear(event.clientX, event.clientY, fromComponent.id);
-            if (!target) return;
+            if (!target) return; // let go over empty space, so no connection
 
             setConnections((previous) => [
+                // an input dot can only have one wire, so replace any existing one
                 ...previous.filter(
                     (c) => !(c.toId === target.componentId && c.toPin === target.pin)
                 ),
@@ -610,9 +674,11 @@ function Workspace() {
                                 <ul className="category-element">
                                     <li>
                                         <SidebarAnd />
+                                        <h3 style={{ position: "absolute", top: "40px", left: "35px" }}>AND</h3>
                                     </li>
                                     <li>
                                         <SidebarNand />
+                                        <h3 style={{ position: "absolute", top: "40px", right: "42px" }}>NAND</h3>
                                     </li>
                                 </ul>
                             </div>
@@ -620,9 +686,11 @@ function Workspace() {
                                 <ul className="category-element">
                                     <li>
                                         <SidebarOr />
+                                        <h3 style={{ position: "absolute", top: "40px", left: "40px" }}>OR</h3>
                                     </li>
                                     <li>
                                         <SidebarNor />
+                                        <h3 style={{ position: "absolute", top: "40px", right: "52px" }}>NOR</h3>
                                     </li>
                                 </ul>
                             </div>
@@ -630,9 +698,11 @@ function Workspace() {
                                 <ul className="category-element">
                                     <li>
                                         <SidebarBuffer />
+                                        <h3 style={{ position: "absolute", top: "40px", left: "28px" }}>Buffer</h3>
                                     </li>
                                     <li>
                                         <SidebarNot />
+                                        <h3 style={{ position: "absolute", top: "40px", right: "52px" }}>NOT</h3>
                                     </li>
                                 </ul>
                             </div>
@@ -640,9 +710,11 @@ function Workspace() {
                                 <ul className="category-element">
                                     <li style={{ position: 'relative', right: '8px' }}>
                                         <SidebarXor />
+                                        <h3 style={{ position: "absolute", top: "40px", left: "10px" }}>XOR</h3>
                                     </li>
                                     <li style={{ position: 'relative', right: '20px' }}>
                                         <SidebarXnor />
+                                        <h3 style={{ position: "absolute", top: "40px", right: "20px" }}>XNOR</h3>
                                     </li>
                                 </ul>
                             </div>
@@ -681,9 +753,11 @@ function Workspace() {
                                 <ul className="category-element">
                                     <li style={{ position: 'relative', right: '16px' }}>
                                         <SidebarSwitch />
+                                        <h3 style={{ position: "absolute", top: "40px", left: "5px" }}>Switch</h3>
                                     </li>
                                     <li style={{ position: 'relative', right: '28px' }}>
                                         <SidebarButton />
+                                        <h3 style={{ position: "absolute", top: "40px", right: "-1px" }}>Button</h3>
                                     </li>
                                 </ul>
                             </div>
@@ -691,9 +765,11 @@ function Workspace() {
                                 <ul className="category-element">
                                     <li style={{ position: 'relative', right: '10px' }}>
                                         <SidebarLow />
+                                        <h3 style={{ position: "absolute", top: "40px", left: "10px" }}>Low</h3>
                                     </li>
                                     <li style={{ position: 'relative', right: '12px' }}>
                                         <SidebarHigh />
+                                        <h3 style={{ position: "absolute", top: "40px", right: "8px" }}>High</h3>
                                     </li>
                                 </ul>
                             </div>
@@ -732,6 +808,7 @@ function Workspace() {
                                 <ul className="category-element">
                                     <li style={{ position: 'relative', right: '14px' }}>
                                         <SidebarLight />
+                                        <h3 style={{ position: "absolute", top: "40px", left: "8px" }}>Light</h3>
                                     </li>
                                 </ul>
                             </div>
@@ -747,7 +824,7 @@ function Workspace() {
                         top: 0,
                         width: "100%",
                         height: "100%",
-                        pointerEvents: "none",
+                        pointerEvents: "none", // clicks pass through to whatever is underneath
                     }}
                 >
                     {connections.map((connection) => {
@@ -786,6 +863,7 @@ function Workspace() {
                     <ComponentBox
                         key={component.id}
                         type={component.type}
+                        lit={SHOWS_STATE.includes(component.type) && outputOf(component)}
                         onMouseDown={(event) => startDrag(event, component)}
                         onOutputMouseDown={(event) => startConnecting(event, component)}
                         style={{
