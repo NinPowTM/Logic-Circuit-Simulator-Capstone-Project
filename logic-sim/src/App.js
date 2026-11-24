@@ -340,79 +340,79 @@ function Workspace() {
 
     function SidebarAnd() {
         return (
-            <img onClick={() => addComponent("AND")} src={andMain} alt="" height={64} width={64}  />
+            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "AND")} src={andMain} alt="" height={64} width={64}  />
         );
     }
 
     function SidebarNand() {
         return (
-            <img onClick={() => addComponent("NAND")} src={nandMain} alt="" height={64} width={76} />
+            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "NAND")} src={nandMain} alt="" height={64} width={76} />
         );
     }
 
     function SidebarOr() {
         return (
-            <img onClick={() => addComponent("OR")} src={orMain} alt="" height={64} width={64} />
+            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "OR")} src={orMain} alt="" height={64} width={64} />
         );
     }
 
     function SidebarNor() {
         return (
-            <img onClick={() => addComponent("NOR")}  src={norMain} alt="" height={64} width={76} />
+            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "NOR")}  src={norMain} alt="" height={64} width={76} />
         );
     }
 
     function SidebarBuffer() {
         return (
-            <img onClick={() => addComponent("BUFFER")}   src={bufferMain} alt="" height={64} width={64} />
+            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "BUFFER")}   src={bufferMain} alt="" height={64} width={64} />
         );
     }
 
     function SidebarNot() {
         return (
-            <img onClick={() => addComponent("NOT")} src={notMain} alt="" height={64} width={76} />
+            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "NOT")} src={notMain} alt="" height={64} width={76} />
         );
     }
 
     function SidebarXor() {
         return (
-            <img onClick={() => addComponent("XOR")} src={xorMain} alt="" height={64} width={76} />
+            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "XOR")} src={xorMain} alt="" height={64} width={76} />
         );
     }
 
     function SidebarXnor() {
         return (
-            <img onClick={() => addComponent("XNOR")} src={xnorMain} alt="" height={64} width={88} />
+            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "XNOR")} src={xnorMain} alt="" height={64} width={88} />
         );
     }
 
     function SidebarSwitch() {
         return (
-            <img onClick={() => addComponent("SWITCH")} src={switchoff} alt="" height={64} width={80} />
+            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "SWITCH")} src={switchoff} alt="" height={64} width={80} />
         );
     }
 
     function SidebarButton() {
         return (
-            <img onClick={() => addComponent("BUTTON")} src={buttonoff} alt="" height={64} width={64} />
+            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "BUTTON")} src={buttonoff} alt="" height={64} width={64} />
         );
     }
 
     function SidebarLow() {
         return (
-            <img onClick={() => addComponent("LOW")}  src={lowsignal} alt="" height={64} width={64} />
+            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "LOW")}  src={lowsignal} alt="" height={64} width={64} />
         );
     }
 
     function SidebarHigh() {
         return (
-            <img onClick={() => addComponent("HIGH")} src={highsignal} alt="" height={64} width={64} />
+            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "HIGH")} src={highsignal} alt="" height={64} width={64} />
         );
     }
 
     function SidebarLight() {
         return (
-            <img onClick={() => addComponent("LIGHT")} src={lightbulboff} alt="" height={64} width={64} />
+            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "LIGHT")} src={lightbulboff} alt="" height={64} width={64} />
         );
     }
 
@@ -502,17 +502,19 @@ function Workspace() {
         return () => clearInterval(timer);
     }, []);
 
-    function addComponent(type) {
+    function addComponent(event, type) {
+        let ID = Date.now();
         const newComponent = {
-            id: Date.now(),
+            id: ID,
             type: type,
-            x: 800,
-            y: 300,
+            x: event.clientX - 35,
+            y: event.clientY - 90,
             pressed: false,
             on: false, // NEW CODE START NEW CODE END
         };
 
         setComponents([...components, newComponent]);
+        startDrag(event, newComponent);
     }
 
     function updateComponent(id, changes) {
@@ -597,10 +599,10 @@ function Workspace() {
         event.stopPropagation(); // otherwise this would also start dragging the component
         const start = getOutputPin(fromComponent);
 
-        setPendingLine({ from: start, to: { x: event.clientX, y: event.clientY } });
+        setPendingLine({ from: start, to: { x: (event.clientX), y: (event.clientY - 60) } });
 
         function follow(event) {
-            setPendingLine({ from: start, to: { x: event.clientX, y: event.clientY } });
+            setPendingLine({ from: start, to: { x: (event.clientX), y: (event.clientY - 60) } });
         }
 
         function release(event) {
@@ -608,7 +610,7 @@ function Workspace() {
             document.removeEventListener("mouseup", release);
             setPendingLine(null);
 
-            const target = findInputPinNear(event.clientX, event.clientY, fromComponent.id);
+            const target = findInputPinNear(event.clientX, (event.clientY - 60), fromComponent.id);
             if (!target) return; // let go over empty space, so no connection
 
             setConnections((previous) => [
