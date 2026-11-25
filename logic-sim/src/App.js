@@ -3,6 +3,7 @@ import './Workspace.css';
 import './Navbar.css';
 import './Sidebar.css';
 import "./SidebarCategories.css";
+import "./Hintbar.css";
 import andMain from './images/andmain.png';
 import nandMain from './images/nandmain.png';
 import orMain from "./images/ormain.png";
@@ -337,83 +338,187 @@ function Workspace() {
     const [isOpenInput, setIsOpenInput] = useState(true);
     const [isOpenOutput, setIsOpenOutput] = useState(true);
 
+    const [hintText, setHintText] = useState("Placeholder!");
+
 
     function SidebarAnd() {
         return (
-            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "AND")} src={andMain} alt="" height={64} width={64}  />
+            <img
+                draggable={'false'}
+                onMouseEnter={() => showHintbar("AND Gate: Outputs a HIGH signal while only receiving HIGH signals.")}
+                onMouseLeave={() => hideHintbar()}
+                onMouseDown={(event) => addComponent(event, "AND")}
+                src={andMain} alt="" height={64} width={64}
+                style={{cursor: 'pointer'}}
+            />
         );
     }
 
     function SidebarNand() {
         return (
-            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "NAND")} src={nandMain} alt="" height={64} width={76} />
+            <img
+                draggable={'false'}
+                onMouseEnter={() => showHintbar("NAND Gate: Outputs a HIGH signal while receiving at least one LOW signal.")}
+                onMouseLeave={() => hideHintbar()}
+                onMouseDown={(event) => addComponent(event, "NAND")}
+                src={nandMain} alt="" height={64} width={76}
+                style={{cursor: 'pointer'}}
+            />
         );
     }
 
     function SidebarOr() {
         return (
-            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "OR")} src={orMain} alt="" height={64} width={64} />
+            <img
+                draggable={'false'}
+                onMouseEnter={() => showHintbar("OR Gate: Outputs a HIGH signal while receiving at least one HIGH signal.")}
+                onMouseLeave={() => hideHintbar()}
+                onMouseDown={(event) => addComponent(event, "OR")}
+                src={orMain} alt="" height={64} width={64}
+                style={{cursor: 'pointer'}}
+            />
         );
     }
 
     function SidebarNor() {
         return (
-            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "NOR")}  src={norMain} alt="" height={64} width={76} />
+            <img
+                draggable={'false'}
+                onMouseEnter={() => showHintbar("NOR Gate: Outputs a HIGH signal while only receiving LOW signals.")}
+                onMouseLeave={() => hideHintbar()}
+                onMouseDown={(event) => addComponent(event, "NOR")}
+                src={norMain} alt="" height={64} width={76}
+                style={{cursor: 'pointer'}}
+            />
         );
     }
 
     function SidebarBuffer() {
         return (
-            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "BUFFER")}   src={bufferMain} alt="" height={64} width={64} />
+            <img
+                draggable={'false'}
+                onMouseEnter={() => showHintbar("Buffer Gate: Outputs a HIGH signal while receiving a HIGH signal.")}
+                onMouseLeave={() => hideHintbar()}
+                onMouseDown={(event) => addComponent(event, "BUFFER")}
+                src={bufferMain} alt="" height={64} width={64}
+                style={{cursor: 'pointer'}}
+            />
         );
     }
 
     function SidebarNot() {
         return (
-            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "NOT")} src={notMain} alt="" height={64} width={76} />
+            <img
+                draggable={'false'}
+                onMouseEnter={() => showHintbar("NOT Gate: Outputs a HIGH signal while receiving a LOW signal.")}
+                onMouseLeave={() => hideHintbar()}
+                onMouseDown={(event) => addComponent(event, "NOT")}
+                src={notMain} alt="" height={64} width={76}
+                style={{cursor: 'pointer'}}
+            />
         );
     }
 
     function SidebarXor() {
         return (
-            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "XOR")} src={xorMain} alt="" height={64} width={76} />
+            <img
+                draggable={'false'}
+                onMouseEnter={() => showHintbar("XOR Gate: Outputs a HIGH signal while receiving an odd amount of HIGH signals.")}
+                onMouseLeave={() => hideHintbar()}
+                onMouseDown={(event) => addComponent(event, "XOR")}
+                src={xorMain} alt="" height={64} width={76}
+                style={{cursor: 'pointer'}}
+            />
         );
     }
 
     function SidebarXnor() {
         return (
-            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "XNOR")} src={xnorMain} alt="" height={64} width={88} />
+            <img
+                draggable={'false'}
+                onMouseEnter={() => showHintbar("XNOR Gate: Outputs a HIGH signal while receiving an even amount of HIGH signals.")}
+                onMouseLeave={() => hideHintbar()}
+                onMouseDown={(event) => addComponent(event, "XNOR")}
+                src={xnorMain} alt="" height={64} width={88}
+                style={{cursor: 'pointer'}}
+            />
         );
     }
 
     function SidebarSwitch() {
         return (
-            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "SWITCH")} src={switchoff} alt="" height={64} width={80} />
+            <img
+                draggable={'false'}
+                onMouseEnter={() => showHintbar("Switch: Toggles between constant HIGH and LOW signal output when clicked.")}
+                onMouseLeave={() => hideHintbar()}
+                onMouseDown={(event) => addComponent(event, "SWITCH")}
+                src={switchoff} alt="" height={64} width={80}
+                style={{cursor: 'pointer'}}
+            />
         );
     }
 
     function SidebarButton() {
         return (
-            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "BUTTON")} src={buttonoff} alt="" height={64} width={64} />
+            <img
+                draggable={'false'}
+                onMouseEnter={() => showHintbar("Button: Outputs a HIGH signal while left click is held down on the button.")}
+                onMouseLeave={() => hideHintbar()}
+                onMouseDown={(event) => addComponent(event, "BUTTON")}
+                src={buttonoff} alt="" height={64} width={64}
+                style={{cursor: 'pointer'}}
+            />
         );
     }
 
     function SidebarLow() {
         return (
-            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "LOW")}  src={lowsignal} alt="" height={64} width={64} />
+            <img
+                draggable={'false'}
+                onMouseEnter={() => showHintbar("Low Constant: Outputs a constant LOW signal.")}
+                onMouseLeave={() => hideHintbar()}
+                onMouseDown={(event) => addComponent(event, "LOW")}
+                src={lowsignal} alt="" height={64} width={64}
+                style={{cursor: 'pointer'}}
+            />
         );
     }
 
     function SidebarHigh() {
         return (
-            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "HIGH")} src={highsignal} alt="" height={64} width={64} />
+            <img
+                draggable={'false'}
+                onMouseEnter={() => showHintbar("High Constant: Outputs a constant HIGH signal.")}
+                onMouseLeave={() => hideHintbar()}
+                onMouseDown={(event) => addComponent(event, "HIGH")}
+                src={highsignal} alt="" height={64} width={64}
+                style={{cursor: 'pointer'}}
+            />
         );
     }
 
     function SidebarLight() {
         return (
-            <img draggable={'false'} onMouseDown={(event) => addComponent(event, "LIGHT")} src={lightbulboff} alt="" height={64} width={64} />
+            <img
+                draggable={'false'}
+                onMouseEnter={() => showHintbar("Light: Lights up while receiving a HIGH signal.")}
+                onMouseLeave={() => hideHintbar()}
+                onMouseDown={(event) => addComponent(event, "LIGHT")}
+                src={lightbulboff} alt="" height={64} width={64}
+                style={{cursor: 'pointer'}} />
         );
+    }
+
+    function showHintbar(text) {
+        setHintText(text);
+        const el = document.querySelector('.hintbar');
+        el.style.opacity = '100%';
+    }
+
+    function hideHintbar() {
+        setHintText("");
+        const el = document.querySelector('.hintbar');
+        el.style.opacity = '0%';
     }
 
     // Height of an input dot within the box. Dots are spaced evenly down the left edge.
@@ -557,6 +662,7 @@ function Workspace() {
             if (isSwitch && !moved) updateComponent(component.id, { on: !component.on });
             document.removeEventListener("mousemove", move);
             document.removeEventListener("mouseup", stop);
+            hideHintbar();
         }
 
         document.addEventListener("mousemove", move);
@@ -644,25 +750,28 @@ function Workspace() {
                 customCrossIcon={false} // Custom cross icon
                 customBurgerIcon={false} // Custom burger icon
             >
-                <div style={{ position: 'relative', left: '-45px', top: '-40px', padding: '0px', maxWidth: '600px', margin: '-20px' }}>
-                    <h2 style={{ position: 'relative', left: '45px' }} >Logic Gates</h2>
-                    <button
-                        onClick={() => setIsOpenLogic(!isOpenLogic)}
-                        style={{
-                            position: 'absolute',
-                            right: '-30px',
-                            top: '5px',
-                            padding: '5px 10px',
-                            backgroundColor: '#007bff',
-                            color: 'white',
-                            border: 'none',
-                            borderRadius: '4px',
-                            cursor: 'pointer',
-                            marginBottom: '10px'
-                        }}
-                    >
-                        {isOpenLogic ? '^' : 'v'}
-                    </button>
+                <div style={{ position: 'relative', left: '-45px', top: '-40px', padding: '5px', maxWidth: '600px', margin: '-20px' }}>
+                    <div style={{display: 'inline-block', backgroundColor: '#007bff', width: '290px', height: '45px', left: '40px', top: '10px', position: 'relative'}}>
+                        <h2 style={{ position: 'relative', left: '20px', bottom: '18px', color: '#ffffff' }} >Logic Gates</h2>
+                        <button
+                            onClick={() => setIsOpenLogic(!isOpenLogic)}
+                            style={{
+                                position: 'absolute',
+                                right: '10px',
+                                top: '10px',
+                                padding: '5px 10px',
+                                backgroundColor: '#ffffff',
+                                color: '#007bff',
+                                border: 'none',
+                                borderRadius: '4px',
+                                cursor: 'pointer',
+                                marginBottom: '10px',
+                                fontSize: '15px'
+                            }}
+                        >
+                            {isOpenLogic ? '-' : '+'}
+                        </button>
+                    </div>
                     <Collapse isOpened={isOpenLogic}>
                         <div style={{
                             position: 'relative',
@@ -723,25 +832,28 @@ function Workspace() {
                         </div>
                     </Collapse>
                 </div>
-                <div style={{ position: 'relative', left: '-45px', top: '-40px', padding: '10px', maxWidth: '600px', margin: '-20px' }}>
-                    <h2 style={{ position: 'relative', left: '45px' }} >Inputs</h2>
-                    <button
-                        onClick={() => setIsOpenInput(!isOpenInput)}
-                        style={{
-                            position: 'absolute',
-                            right: '-30px',
-                            top: '38px',
-                            padding: '5px 10px',
-                            backgroundColor: '#007bff',
-                            color: 'white',
-                            border: 'none',
-                            borderRadius: '4px',
-                            cursor: 'pointer',
-                            marginBottom: '10px'
-                        }}
-                    >
-                        {isOpenInput ? '^' : 'v'}
-                    </button>
+                <div style={{ position: 'relative', left: '-45px', top: '-40px', padding: '5px', maxWidth: '600px', margin: '-20px' }}>
+                    <div style={{display: 'inline-block', backgroundColor: '#007bff', width: '290px', height: '45px', left: '40px', top: '10px', position: 'relative'}}>
+                        <h2 style={{ position: 'relative', left: '20px', bottom: '18px', color: '#ffffff' }} >Inputs</h2>
+                        <button
+                            onClick={() => setIsOpenInput(!isOpenInput)}
+                            style={{
+                                position: 'absolute',
+                                right: '10px',
+                                top: '10px',
+                                padding: '5px 10px',
+                                backgroundColor: '#ffffff',
+                                color: '#007bff',
+                                border: 'none',
+                                borderRadius: '4px',
+                                cursor: 'pointer',
+                                marginBottom: '10px',
+                                fontSize: '15px'
+                            }}
+                        >
+                            {isOpenInput ? '-' : '+'}
+                        </button>
+                    </div>
                     <Collapse isOpened={isOpenInput}>
                         <div style={{
                             position: 'relative',
@@ -778,25 +890,28 @@ function Workspace() {
                         </div>
                     </Collapse>
                 </div>
-                <div style={{ position: 'relative', left: '-45px', top: '-40px', padding: '10px', maxWidth: '600px', margin: '-20px' }}>
-                    <h2 style={{ position: 'relative', left: '45px' }} >Outputs</h2>
-                    <button
-                        onClick={() => setIsOpenOutput(!isOpenOutput)}
-                        style={{
-                            position: 'absolute',
-                            right: '-30px',
-                            top: '38px',
-                            padding: '5px 10px',
-                            backgroundColor: '#007bff',
-                            color: 'white',
-                            border: 'none',
-                            borderRadius: '4px',
-                            cursor: 'pointer',
-                            marginBottom: '10px'
-                        }}
-                    >
-                        {isOpenOutput ? '^' : 'v'}
-                    </button>
+                <div style={{ position: 'relative', left: '-45px', top: '-40px', padding: '5px', paddingBottom: "80px", maxWidth: '600px', margin: '-20px' }}>
+                    <div style={{display: 'inline-block', backgroundColor: '#007bff', width: '290px', height: '45px', left: '40px', top: '10px', position: 'relative'}}>
+                        <h2 style={{ position: 'relative', left: '20px', bottom: '18px', color: '#ffffff' }} >Outputs</h2>
+                        <button
+                            onClick={() => setIsOpenOutput(!isOpenOutput)}
+                            style={{
+                                position: 'absolute',
+                                right: '10px',
+                                top: '10px',
+                                padding: '5px 10px',
+                                backgroundColor: '#ffffff',
+                                color: '#007bff',
+                                border: 'none',
+                                borderRadius: '4px',
+                                cursor: 'pointer',
+                                marginBottom: '10px',
+                                fontSize: '15px'
+                            }}
+                        >
+                            {isOpenOutput ? '-' : '+'}
+                        </button>
+                    </div>
                     <Collapse isOpened={isOpenOutput}>
                         <div style={{
                             position: 'relative',
@@ -818,6 +933,9 @@ function Workspace() {
                     </Collapse>
                 </div>
             </Menu>
+            <div className="hintbar" >
+                <h4>{hintText}</h4>
+            </div>
             <div id="workspace" style={{width: "100vw", height: "91.9vh", position: "relative"}}>
                 <svg
                     style={{
