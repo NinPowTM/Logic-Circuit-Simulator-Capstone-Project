@@ -340,172 +340,17 @@ function Workspace() {
 
     const [hintText, setHintText] = useState("Placeholder!");
 
-
-    function SidebarAnd() {
+    // Template for the elements on the sidebar
+    function SidebarElement({ hintText, type, imgSrc, width, height }) {
         return (
             <img
                 draggable={'false'}
-                onMouseEnter={() => showHintbar("AND Gate: Outputs a HIGH signal while only receiving HIGH signals.")}
+                onMouseEnter={() => showHintbar(hintText)}
                 onMouseLeave={() => hideHintbar()}
-                onMouseDown={(event) => addComponent(event, "AND")}
-                src={andMain} alt="" height={64} width={64}
+                onMouseDown={(event) => addComponent(event, type)}
+                src={imgSrc} alt="" height={height} width={width}
                 style={{cursor: 'pointer'}}
             />
-        );
-    }
-
-    function SidebarNand() {
-        return (
-            <img
-                draggable={'false'}
-                onMouseEnter={() => showHintbar("NAND Gate: Outputs a HIGH signal while receiving at least one LOW signal.")}
-                onMouseLeave={() => hideHintbar()}
-                onMouseDown={(event) => addComponent(event, "NAND")}
-                src={nandMain} alt="" height={64} width={76}
-                style={{cursor: 'pointer'}}
-            />
-        );
-    }
-
-    function SidebarOr() {
-        return (
-            <img
-                draggable={'false'}
-                onMouseEnter={() => showHintbar("OR Gate: Outputs a HIGH signal while receiving at least one HIGH signal.")}
-                onMouseLeave={() => hideHintbar()}
-                onMouseDown={(event) => addComponent(event, "OR")}
-                src={orMain} alt="" height={64} width={64}
-                style={{cursor: 'pointer'}}
-            />
-        );
-    }
-
-    function SidebarNor() {
-        return (
-            <img
-                draggable={'false'}
-                onMouseEnter={() => showHintbar("NOR Gate: Outputs a HIGH signal while only receiving LOW signals.")}
-                onMouseLeave={() => hideHintbar()}
-                onMouseDown={(event) => addComponent(event, "NOR")}
-                src={norMain} alt="" height={64} width={76}
-                style={{cursor: 'pointer'}}
-            />
-        );
-    }
-
-    function SidebarBuffer() {
-        return (
-            <img
-                draggable={'false'}
-                onMouseEnter={() => showHintbar("Buffer Gate: Outputs a HIGH signal while receiving a HIGH signal.")}
-                onMouseLeave={() => hideHintbar()}
-                onMouseDown={(event) => addComponent(event, "BUFFER")}
-                src={bufferMain} alt="" height={64} width={64}
-                style={{cursor: 'pointer'}}
-            />
-        );
-    }
-
-    function SidebarNot() {
-        return (
-            <img
-                draggable={'false'}
-                onMouseEnter={() => showHintbar("NOT Gate: Outputs a HIGH signal while receiving a LOW signal.")}
-                onMouseLeave={() => hideHintbar()}
-                onMouseDown={(event) => addComponent(event, "NOT")}
-                src={notMain} alt="" height={64} width={76}
-                style={{cursor: 'pointer'}}
-            />
-        );
-    }
-
-    function SidebarXor() {
-        return (
-            <img
-                draggable={'false'}
-                onMouseEnter={() => showHintbar("XOR Gate: Outputs a HIGH signal while receiving an odd amount of HIGH signals.")}
-                onMouseLeave={() => hideHintbar()}
-                onMouseDown={(event) => addComponent(event, "XOR")}
-                src={xorMain} alt="" height={64} width={76}
-                style={{cursor: 'pointer'}}
-            />
-        );
-    }
-
-    function SidebarXnor() {
-        return (
-            <img
-                draggable={'false'}
-                onMouseEnter={() => showHintbar("XNOR Gate: Outputs a HIGH signal while receiving an even amount of HIGH signals.")}
-                onMouseLeave={() => hideHintbar()}
-                onMouseDown={(event) => addComponent(event, "XNOR")}
-                src={xnorMain} alt="" height={64} width={88}
-                style={{cursor: 'pointer'}}
-            />
-        );
-    }
-
-    function SidebarSwitch() {
-        return (
-            <img
-                draggable={'false'}
-                onMouseEnter={() => showHintbar("Switch: Toggles between constant HIGH and LOW signal output when clicked.")}
-                onMouseLeave={() => hideHintbar()}
-                onMouseDown={(event) => addComponent(event, "SWITCH")}
-                src={switchoff} alt="" height={64} width={80}
-                style={{cursor: 'pointer'}}
-            />
-        );
-    }
-
-    function SidebarButton() {
-        return (
-            <img
-                draggable={'false'}
-                onMouseEnter={() => showHintbar("Button: Outputs a HIGH signal while left click is held down on the button.")}
-                onMouseLeave={() => hideHintbar()}
-                onMouseDown={(event) => addComponent(event, "BUTTON")}
-                src={buttonoff} alt="" height={64} width={64}
-                style={{cursor: 'pointer'}}
-            />
-        );
-    }
-
-    function SidebarLow() {
-        return (
-            <img
-                draggable={'false'}
-                onMouseEnter={() => showHintbar("Low Constant: Outputs a constant LOW signal.")}
-                onMouseLeave={() => hideHintbar()}
-                onMouseDown={(event) => addComponent(event, "LOW")}
-                src={lowsignal} alt="" height={64} width={64}
-                style={{cursor: 'pointer'}}
-            />
-        );
-    }
-
-    function SidebarHigh() {
-        return (
-            <img
-                draggable={'false'}
-                onMouseEnter={() => showHintbar("High Constant: Outputs a constant HIGH signal.")}
-                onMouseLeave={() => hideHintbar()}
-                onMouseDown={(event) => addComponent(event, "HIGH")}
-                src={highsignal} alt="" height={64} width={64}
-                style={{cursor: 'pointer'}}
-            />
-        );
-    }
-
-    function SidebarLight() {
-        return (
-            <img
-                draggable={'false'}
-                onMouseEnter={() => showHintbar("Light: Lights up while receiving a HIGH signal.")}
-                onMouseLeave={() => hideHintbar()}
-                onMouseDown={(event) => addComponent(event, "LIGHT")}
-                src={lightbulboff} alt="" height={64} width={64}
-                style={{cursor: 'pointer'}} />
         );
     }
 
@@ -784,11 +629,23 @@ function Workspace() {
                             <div className="category">
                                 <ul className="category-element">
                                     <li>
-                                        <SidebarAnd />
+                                        <SidebarElement
+                                            hintText={"AND Gate: Outputs a HIGH signal while only receiving HIGH signals."}
+                                            type="AND"
+                                            imgSrc={andMain}
+                                            width={64}
+                                            height={64}
+                                        />
                                         <h3 style={{ position: "absolute", top: "40px", left: "35px" }}>AND</h3>
                                     </li>
                                     <li>
-                                        <SidebarNand />
+                                        <SidebarElement
+                                            hintText={"NAND Gate: Outputs a HIGH signal while receiving at least one LOW signal."}
+                                            type="NAND"
+                                            imgSrc={nandMain}
+                                            width={76}
+                                            height={64}
+                                        />
                                         <h3 style={{ position: "absolute", top: "40px", right: "42px" }}>NAND</h3>
                                     </li>
                                 </ul>
@@ -796,11 +653,23 @@ function Workspace() {
                             <div className="category">
                                 <ul className="category-element">
                                     <li>
-                                        <SidebarOr />
+                                        <SidebarElement
+                                            hintText={"OR Gate: Outputs a HIGH signal while receiving at least one HIGH signal."}
+                                            type="OR"
+                                            imgSrc={orMain}
+                                            width={64}
+                                            height={64}
+                                        />
                                         <h3 style={{ position: "absolute", top: "40px", left: "40px" }}>OR</h3>
                                     </li>
                                     <li>
-                                        <SidebarNor />
+                                        <SidebarElement
+                                            hintText={"NOR Gate: Outputs a HIGH signal while only receiving LOW signals."}
+                                            type="NOR"
+                                            imgSrc={norMain}
+                                            width={76}
+                                            height={64}
+                                        />
                                         <h3 style={{ position: "absolute", top: "40px", right: "52px" }}>NOR</h3>
                                     </li>
                                 </ul>
@@ -808,11 +677,23 @@ function Workspace() {
                             <div className="category">
                                 <ul className="category-element">
                                     <li>
-                                        <SidebarBuffer />
+                                        <SidebarElement
+                                            hintText={"Buffer Gate: Outputs a HIGH signal while receiving a HIGH signal."}
+                                            type="BUFFER"
+                                            imgSrc={bufferMain}
+                                            width={64}
+                                            height={64}
+                                        />
                                         <h3 style={{ position: "absolute", top: "40px", left: "28px" }}>Buffer</h3>
                                     </li>
                                     <li>
-                                        <SidebarNot />
+                                        <SidebarElement
+                                            hintText={"NOT Gate: Outputs a HIGH signal while receiving a LOW signal."}
+                                            type="NOT"
+                                            imgSrc={notMain}
+                                            width={76}
+                                            height={64}
+                                        />
                                         <h3 style={{ position: "absolute", top: "40px", right: "52px" }}>NOT</h3>
                                     </li>
                                 </ul>
@@ -820,11 +701,23 @@ function Workspace() {
                             <div className="category">
                                 <ul className="category-element">
                                     <li style={{ position: 'relative', right: '8px' }}>
-                                        <SidebarXor />
+                                        <SidebarElement
+                                            hintText={"XOR Gate: Outputs a HIGH signal while receiving an odd amount of HIGH signals."}
+                                            type="XOR"
+                                            imgSrc={xorMain}
+                                            width={76}
+                                            height={64}
+                                        />
                                         <h3 style={{ position: "absolute", top: "40px", left: "10px" }}>XOR</h3>
                                     </li>
                                     <li style={{ position: 'relative', right: '20px' }}>
-                                        <SidebarXnor />
+                                        <SidebarElement
+                                            hintText={"XNOR Gate: Outputs a HIGH signal while receiving an even amount of HIGH signals."}
+                                            type="XNOR"
+                                            imgSrc={xnorMain}
+                                            width={88}
+                                            height={64}
+                                        />
                                         <h3 style={{ position: "absolute", top: "40px", right: "20px" }}>XNOR</h3>
                                     </li>
                                 </ul>
@@ -866,11 +759,23 @@ function Workspace() {
                             <div className="category">
                                 <ul className="category-element">
                                     <li style={{ position: 'relative', right: '16px' }}>
-                                        <SidebarSwitch />
+                                        <SidebarElement
+                                            hintText={"Switch: Toggles between constant HIGH and LOW signal output when clicked."}
+                                            type="SWITCH"
+                                            imgSrc={switchoff}
+                                            width={80}
+                                            height={64}
+                                        />
                                         <h3 style={{ position: "absolute", top: "40px", left: "5px" }}>Switch</h3>
                                     </li>
                                     <li style={{ position: 'relative', right: '28px' }}>
-                                        <SidebarButton />
+                                        <SidebarElement
+                                            hintText={"Button: Outputs a HIGH signal while left click is held down on the button."}
+                                            type="BUTTON"
+                                            imgSrc={buttonoff}
+                                            width={64}
+                                            height={64}
+                                        />
                                         <h3 style={{ position: "absolute", top: "40px", right: "-1px" }}>Button</h3>
                                     </li>
                                 </ul>
@@ -878,11 +783,23 @@ function Workspace() {
                             <div className="category">
                                 <ul className="category-element">
                                     <li style={{ position: 'relative', right: '10px' }}>
-                                        <SidebarLow />
+                                        <SidebarElement
+                                            hintText={"Low Constant: Outputs a constant LOW signal."}
+                                            type="LOW"
+                                            imgSrc={lowsignal}
+                                            width={64}
+                                            height={64}
+                                        />
                                         <h3 style={{ position: "absolute", top: "40px", left: "10px" }}>Low</h3>
                                     </li>
                                     <li style={{ position: 'relative', right: '12px' }}>
-                                        <SidebarHigh />
+                                        <SidebarElement
+                                            hintText={"High Constant: Outputs a constant HIGH signal."}
+                                            type="HIGH"
+                                            imgSrc={highsignal}
+                                            width={64}
+                                            height={64}
+                                        />
                                         <h3 style={{ position: "absolute", top: "40px", right: "8px" }}>High</h3>
                                     </li>
                                 </ul>
@@ -924,7 +841,13 @@ function Workspace() {
                             <div className="category">
                                 <ul className="category-element">
                                     <li style={{ position: 'relative', right: '14px' }}>
-                                        <SidebarLight />
+                                        <SidebarElement
+                                            hintText={"Light: Lights up while receiving a HIGH signal."}
+                                            type="LIGHT"
+                                            imgSrc={lightbulboff}
+                                            width={64}
+                                            height={64}
+                                        />
                                         <h3 style={{ position: "absolute", top: "40px", left: "8px" }}>Light</h3>
                                     </li>
                                 </ul>
