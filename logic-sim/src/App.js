@@ -4,6 +4,7 @@ import './Navbar.css';
 import './Sidebar.css';
 import "./SidebarCategories.css";
 import "./Hintbar.css";
+import "./Modal.css";
 import andMain from './images/andmain.png';
 import nandMain from './images/nandmain.png';
 import orMain from "./images/ormain.png";
@@ -21,188 +22,19 @@ import React, { useState, useEffect } from "react";
 import { slide as Menu } from 'react-burger-menu';
 import { Collapse } from 'react-collapse';
 
-function ModalNew ({ isOpen, onClose, children }) {
+function Modal ({ isOpen, onClose, children }) {
     if (!isOpen) return null;
 
     return (
-        <div
-            onClick={onClose}
-            style={{
-                position: "fixed",
-                top: 0,
-                left: 0,
-                width: "100%",
-                height: "100%",
-                background: "rgba(0, 0, 0, 0.5)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-            }}
-        >
-            <div
-                style={{
-                    background: "white",
-                    height: 120,
-                    width: 300,
-                    margin: "auto",
-                    padding: "2%",
-                    border: "2px solid #000",
-                    borderRadius: "10px",
-                    boxShadow: "2px solid black",
-                }}
-            >
+        <div className="modalOverlay" onClick={onClose}>
+            <div className="modalMain" >
                 {children}
             </div>
         </div>
     );
 }
 
-function ModalSave ({ isOpen, onClose, children }) {
-    if (!isOpen) return null;
-
-    return (
-        <div
-            onClick={onClose}
-            style={{
-                position: "fixed",
-                top: 0,
-                left: 0,
-                width: "100%",
-                height: "100%",
-                background: "rgba(0, 0, 0, 0.5)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-            }}
-        >
-            <div
-                style={{
-                    background: "white",
-                    height: 120,
-                    width: 300,
-                    margin: "auto",
-                    padding: "2%",
-                    border: "2px solid #000",
-                    borderRadius: "10px",
-                    boxShadow: "2px solid black",
-                }}
-            >
-                {children}
-            </div>
-        </div>
-    );
-}
-
-function ModalOpen ({ isOpen, onClose, children }) {
-    if (!isOpen) return null;
-
-    return (
-        <div
-            onClick={onClose}
-            style={{
-                position: "fixed",
-                top: 0,
-                left: 0,
-                width: "100%",
-                height: "100%",
-                background: "rgba(0, 0, 0, 0.5)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-            }}
-        >
-            <div
-                style={{
-                    background: "white",
-                    height: 120,
-                    width: 300,
-                    margin: "auto",
-                    padding: "2%",
-                    border: "2px solid #000",
-                    borderRadius: "10px",
-                    boxShadow: "2px solid black",
-                }}
-            >
-                {children}
-            </div>
-        </div>
-    );
-}
-
-function ModalSettings ({ isOpen, onClose, children }) {
-    if (!isOpen) return null;
-
-    return (
-        <div
-            onClick={onClose}
-            style={{
-                position: "fixed",
-                top: 0,
-                left: 0,
-                width: "100%",
-                height: "100%",
-                background: "rgba(0, 0, 0, 0.5)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-            }}
-        >
-            <div
-                style={{
-                    background: "white",
-                    height: 120,
-                    width: 300,
-                    margin: "auto",
-                    padding: "2%",
-                    border: "2px solid #000",
-                    borderRadius: "10px",
-                    boxShadow: "2px solid black",
-                }}
-            >
-                {children}
-            </div>
-        </div>
-    );
-}
-
-function ModalHelp ({ isOpen, onClose, children }) {
-    if (!isOpen) return null;
-
-    return (
-        <div
-            onClick={onClose}
-            style={{
-                position: "fixed",
-                top: 0,
-                left: 0,
-                width: "100%",
-                height: "100%",
-                background: "rgba(0, 0, 0, 0.5)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-            }}
-        >
-            <div
-                style={{
-                    background: "white",
-                    height: 120,
-                    width: 300,
-                    margin: "auto",
-                    padding: "2%",
-                    border: "2px solid #000",
-                    borderRadius: "10px",
-                    boxShadow: "2px solid black",
-                }}
-            >
-                {children}
-            </div>
-        </div>
-    );
-}
-
-
-function Navbar() {
+function Workspace() {
     const [openNew, setOpenNew] = React.useState(false);
     const [openSave, setOpenSave] = React.useState(false);
     const [openOpen, setOpenOpen] = React.useState(false);
@@ -244,71 +76,6 @@ function Navbar() {
     const handleOpenHelp = () => {
         setOpenHelp(true);
     };
-    return (
-        <nav className='navbar'>
-            <div className="navbar-left">
-                <a href="/" className="logo">
-                    Logic Circuit Simulator
-                </a>
-            </div>
-            <div className="navbar-center">
-                <ul className="nav-links">
-                    <li>
-                        <button type="button" onClick={handleOpenNew} style={{backgroundColor: 'white', height: '25px' }}>
-                            New
-                        </button>
-                        <ModalNew isOpen={openNew} onClose={handleCloseNew}>
-                            <>
-                                <h3 style={{color: "black"}}>Ability to create new project coming soon!</h3>
-                            </>
-                        </ModalNew>
-                    </li>
-                    <li>
-                        <button type="button" onClick={handleOpenSave} style={{backgroundColor: 'white', height: '25px' }}>
-                            Save
-                        </button>
-                        <ModalSave isOpen={openSave} onClose={handleCloseSave}>
-                            <>
-                                <h3 style={{color: "black"}}>Ability to save project coming soon!</h3>
-                            </>
-                        </ModalSave>
-                    </li>
-                    <li>
-                        <button type="button" onClick={handleOpenOpen} style={{backgroundColor: 'white', height: '25px' }}>
-                            Open
-                        </button>
-                        <ModalOpen isOpen={openOpen} onClose={handleCloseOpen}>
-                            <>
-                                <h3 style={{color: "black"}}>Ability to open project coming soon!</h3>
-                            </>
-                        </ModalOpen>
-                    </li>
-                    <li>
-                        <button type="button" onClick={handleOpenSettings} style={{backgroundColor: 'white', height: '25px' }}>
-                            Settings
-                        </button>
-                        <ModalSettings isOpen={openSettings} onClose={handleCloseSettings}>
-                            <>
-                                <h3 style={{color: "black"}}>Settings menu coming soon!</h3>
-                            </>
-                        </ModalSettings>
-                    </li>
-                    <li>
-                        <button type="button" onClick={handleOpenHelp} style={{backgroundColor: 'white', height: '25px' }}>
-                            Help
-                        </button>
-                        <ModalHelp isOpen={openHelp} onClose={handleCloseHelp}>
-                            <>
-                                <h3 style={{color: "black"}}>Help menu coming soon!</h3>
-                            </>
-                        </ModalHelp>
-                    </li>
-                </ul>
-            </div>
-        </nav>
-    );
-}
-function Workspace() {
 
     const COMPONENT_TYPES = {
         AND:    { label: "AND",    inputs: 2, hasOutput: true,  evaluate: ([a, b]) => a && b },
@@ -585,6 +352,42 @@ function Workspace() {
 
     return (
         <div className="workspace" >
+            <nav className='navbar'>
+                <div className="navbar-left">
+                    <a href="/" className="logo">
+                        Logic Circuit Simulator
+                    </a>
+                </div>
+                <div className="navbar-center">
+                    <ul className="nav-links">
+                        <li>
+                            <button type="button" onClick={handleOpenNew} style={{backgroundColor: 'white', height: '25px' }}>
+                                New
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" onClick={handleOpenSave} style={{backgroundColor: 'white', height: '25px' }}>
+                                Save
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" onClick={handleOpenOpen} style={{backgroundColor: 'white', height: '25px' }}>
+                                Open
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" onClick={handleOpenSettings} style={{backgroundColor: 'white', height: '25px' }}>
+                                Settings
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" onClick={handleOpenHelp} style={{backgroundColor: 'white', height: '25px' }}>
+                                Help
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
             <Menu
                 right={false}           // Show from right instead of left
                 width={360}             // Width of the sidebar
@@ -855,10 +658,34 @@ function Workspace() {
                         </div>
                     </Collapse>
                 </div>
+                <div>
+                    <Modal isOpen={openNew} onClose={handleCloseNew}>
+                        <>
+                            <h3 style={{color: "black"}}>Ability to create new project coming soon!</h3>
+                        </>
+                    </Modal>
+                    <Modal isOpen={openSave} onClose={handleCloseSave}>
+                        <>
+                            <h3 style={{color: "black"}}>Ability to save project coming soon!</h3>
+                        </>
+                    </Modal>
+                    <Modal isOpen={openOpen} onClose={handleCloseOpen}>
+                        <>
+                            <h3 style={{color: "black"}}>Ability to open project coming soon!</h3>
+                        </>
+                    </Modal>
+                    <Modal isOpen={openSettings} onClose={handleCloseSettings}>
+                        <>
+                            <h3 style={{color: "black"}}>Settings menu coming soon!</h3>
+                        </>
+                    </Modal>
+                    <Modal isOpen={openHelp} onClose={handleCloseHelp}>
+                        <>
+                            <h3 style={{color: "black"}}>Help menu coming soon!</h3>
+                        </>
+                    </Modal>
+                </div>
             </Menu>
-            <div className="hintbar" >
-                <h4>{hintText}</h4>
-            </div>
             <div id="workspace" style={{width: "100vw", height: "91.9vh", position: "relative"}}>
                 <svg
                     style={{
@@ -918,6 +745,9 @@ function Workspace() {
                     />
                 ))}
             </div>
+            <div className="hintbar" >
+                <h4>{hintText}</h4>
+            </div>
         </div>
 
     )
@@ -926,13 +756,10 @@ function Workspace() {
 function App() {
   return (
     <div className="App">
-        <Navbar />
         <Workspace />
       <header className="App-header">
       </header>
     </div>
   );
 }
-
-
 export default App;
