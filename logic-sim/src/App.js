@@ -34,6 +34,16 @@ function Modal ({ isOpen, onClose, children }) {
     );
 }
 
+function Hintbar ({ showHintbar, hintText }) {
+    if (!showHintbar) return null;
+
+    return (
+        <div className="hintbar" >
+            <h4>{hintText}</h4>
+        </div>
+    );
+}
+
 function Workspace() {
     const [openNew, setOpenNew] = React.useState(false);
     const [openSave, setOpenSave] = React.useState(false);
@@ -77,6 +87,16 @@ function Workspace() {
         setOpenHelp(true);
     };
 
+    const [showHintbar, setShowHintbar] = React.useState(false);
+    const handleShowHintbar = (hintText) => {
+        setHintText(hintText);
+        setShowHintbar(true);
+    }
+    const handleHideHintbar = () => {
+        setHintText("");
+        setShowHintbar(false);
+    }
+
     const COMPONENT_TYPES = {
         AND:    { label: "AND",    inputs: 2, hasOutput: true,  evaluate: ([a, b]) => a && b },
         NAND:    { label: "NAND",    inputs: 2, hasOutput: true,  evaluate: ([a, b]) => !(a && b) },
@@ -112,25 +132,13 @@ function Workspace() {
         return (
             <img
                 draggable={'false'}
-                onMouseEnter={() => showHintbar(hintText)}
-                onMouseLeave={() => hideHintbar()}
+                onMouseEnter={() => handleShowHintbar(hintText)}
+                onMouseLeave={() => handleHideHintbar()}
                 onMouseDown={(event) => addComponent(event, type)}
                 src={imgSrc} alt="" height={height} width={width}
                 style={{cursor: 'pointer'}}
             />
         );
-    }
-
-    function showHintbar(text) {
-        setHintText(text);
-        const el = document.querySelector('.hintbar');
-        el.style.opacity = '100%';
-    }
-
-    function hideHintbar() {
-        setHintText("");
-        const el = document.querySelector('.hintbar');
-        el.style.opacity = '0%';
     }
 
     // Height of an input dot within the box. Dots are spaced evenly down the left edge.
@@ -286,7 +294,7 @@ function Workspace() {
             if (isSwitch && !moved) updateComponent(component.id, { on: !component.on });
             document.removeEventListener("mousemove", move);
             document.removeEventListener("mouseup", stop);
-            hideHintbar();
+            handleHideHintbar();
         }
 
         document.addEventListener("mousemove", move);
@@ -782,9 +790,7 @@ function Workspace() {
                     />
                 ))}
             </div>
-            <div className="hintbar" >
-                <h4>{hintText}</h4>
-            </div>
+            <Hintbar hintText = {hintText} showHintbar={showHintbar} />
         </div>
 
     )
