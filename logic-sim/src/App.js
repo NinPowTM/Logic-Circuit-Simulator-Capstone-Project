@@ -234,6 +234,17 @@ function Workspace() {
         startDrag(event, newComponent);
     }
 
+    function deleteComponent(id) { // new code start here
+        setComponents((previous) => previous.filter((component) => component.id !== id));
+        setConnections((previous) =>
+        previous.filter((c) => c.fromId !== id && c.toId !== id)
+        );
+    }
+
+    function deleteConnection(id) {
+        setConnections((previous) => previous.filter((c) => c.id !== id));
+    } // end
+
     function updateComponent(id, changes) {
         setComponents((previous) =>
             previous.map((component) =>
@@ -243,6 +254,7 @@ function Workspace() {
     }
 
     function startDrag(event, component) {
+        if (event.button !== 0) return; // new code starts and ends here
         const startX = event.clientX - component.x;
         const startY = event.clientY - component.y;
         const isButton = component.type === "BUTTON";
@@ -315,6 +327,7 @@ function Workspace() {
 
     function startConnecting(event, fromComponent) {
         event.stopPropagation(); // otherwise this would also start dragging the component
+        if (event.button !== 0) return; // new code here
         const start = getOutputPin(fromComponent);
 
         setPendingLine({ from: start, to: { x: (event.clientX), y: (event.clientY - 60) } });
@@ -704,6 +717,14 @@ function Workspace() {
                         const end = getInputPin(to, connection.toPin);
 
                         return (
+
+                            <g // new code start
+                            key={connection.id}
+                            onContextMenu={(event) => {
+                                event.preventDefault();
+                                deleteConnection(connection.id);
+                            }}
+                            >
                             <line
                                 key={connection.id}
                                 x1={start.x}
@@ -713,6 +734,16 @@ function Workspace() {
                                 stroke="black"
                                 strokeWidth="2"
                             />
+                            <line
+                            x1={start.x}
+                            y1={start.y}
+                            x2={end.x}
+                            y2={end.y}
+                            stroke="transparent"
+                            strokeWidth="12"
+                            style={{ pointerEvents: "stroke", cursor: "pointer" }}
+                            />
+                            </g> // new code end
                         );
                     })}
 
@@ -736,6 +767,12 @@ function Workspace() {
                         lit={SHOWS_STATE.includes(component.type) && outputOf(component)}
                         onMouseDown={(event) => startDrag(event, component)}
                         onOutputMouseDown={(event) => startConnecting(event, component)}
+                        // new code
+                        onContextMenu={(event) => {
+                            event.preventDefault();
+                            deleteComponent(component.id);
+                        }}
+                        // end
                         style={{
                             position: "absolute",
                             left: component.x,
