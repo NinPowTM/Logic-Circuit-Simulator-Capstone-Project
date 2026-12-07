@@ -34,16 +34,6 @@ function Modal ({ isOpen, onClose, children }) {
     );
 }
 
-function Hintbar ({ showHintbar, hintText }) {
-    if (!showHintbar) return null;
-
-    return (
-        <div className="hintbar" >
-            <h4>{hintText}</h4>
-        </div>
-    );
-}
-
 function Workspace() {
     const [openNew, setOpenNew] = React.useState(false);
     const [openSave, setOpenSave] = React.useState(false);
@@ -87,16 +77,6 @@ function Workspace() {
         setOpenHelp(true);
     };
 
-    const [showHintbar, setShowHintbar] = React.useState(false);
-    const handleShowHintbar = (hintText) => {
-        setHintText(hintText);
-        setShowHintbar(true);
-    }
-    const handleHideHintbar = () => {
-        setHintText("");
-        setShowHintbar(false);
-    }
-
     const COMPONENT_TYPES = {
         AND:    { label: "AND",    inputs: 2, hasOutput: true,  evaluate: ([a, b]) => a && b },
         NAND:    { label: "NAND",    inputs: 2, hasOutput: true,  evaluate: ([a, b]) => !(a && b) },
@@ -132,13 +112,25 @@ function Workspace() {
         return (
             <img
                 draggable={'false'}
-                onMouseEnter={() => handleShowHintbar(hintText)}
-                onMouseLeave={() => handleHideHintbar()}
+                onMouseEnter={() => showHintbar(hintText)}
+                onMouseLeave={() => hideHintbar()}
                 onMouseDown={(event) => addComponent(event, type)}
                 src={imgSrc} alt="" height={height} width={width}
                 style={{cursor: 'pointer'}}
             />
         );
+    }
+
+    function showHintbar(text) {
+        setHintText(text);
+        const el = document.querySelector('.hintbar');
+        el.style.opacity = '100%';
+    }
+
+    function hideHintbar() {
+        setHintText("");
+        const el = document.querySelector('.hintbar');
+        el.style.opacity = '0%';
     }
 
     // Height of an input dot within the box. Dots are spaced evenly down the left edge.
@@ -175,6 +167,8 @@ function Workspace() {
             <div
                 onClick={onClick}
                 onMouseDown={onMouseDown}
+                onMouseEnter={onMouseEnter} // new line
+                onMouseLeave={onMouseLeave} // new line
                 style={{
                     position: "relative", // so the dots can be placed on the box's edges
                     width: BOX_WIDTH + "px",
@@ -221,11 +215,29 @@ function Workspace() {
     const [connections, setConnections] = useState([]);
     const [pendingLine, setPendingLine] = useState(null);
     const [seconds, setSeconds] = useState(0);
-
+    
     useEffect(() => {
         const timer = setInterval(() => setSeconds((s) => s + 1), 1000);
         return () => clearInterval(timer);
     }, []);
+
+    // new start
+    const [hovered, setHovered] = useState(null);
+
+    useEffect(() => {
+        function handleKey(event) { // theoretically you should be able to delete with d key
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            if (event.key.toLowerCase() !== "d" || !hovered) return;
+
+            if (hovered.kind === "component") deleteComponent(hovered.id);
+            else deleteConnection(hovered.id);
+
+            setHovered(null);
+        }
+
+        window.addEventListener("keydown", handleKey);
+        return () => window.removeEventListener("keydown", handleKey);
+    }, [hovered]);
 
     function addComponent(event, type) {
         let ID = Date.now();
@@ -235,7 +247,7 @@ function Workspace() {
             x: event.clientX - 35,
             y: event.clientY - 90,
             pressed: false,
-            on: false, // NEW CODE START NEW CODE END
+            on: false,
         };
 
         setComponents([...components, newComponent]);
@@ -294,7 +306,7 @@ function Workspace() {
             if (isSwitch && !moved) updateComponent(component.id, { on: !component.on });
             document.removeEventListener("mousemove", move);
             document.removeEventListener("mouseup", stop);
-            handleHideHintbar();
+            hideHintbar();
         }
 
         document.addEventListener("mousemove", move);
@@ -728,13 +740,11 @@ function Workspace() {
 
                             <g // new code start
                             key={connection.id}
-                            onContextMenu={(event) => {
-                                event.preventDefault();
-                                deleteConnection(connection.id);
-                            }}
+                            onMouseEnter={() => setHovered({ kind: "wire", id: connection.id })}
+                            onMouseLeave={() => setHovered(null)}
                             >
                             <line
-                                key={connection.id}
+                                key={connection.id} // delete or not? 
                                 x1={start.x}
                                 y1={start.y}
                                 x2={end.x}
@@ -776,10 +786,8 @@ function Workspace() {
                         onMouseDown={(event) => startDrag(event, component)}
                         onOutputMouseDown={(event) => startConnecting(event, component)}
                         // new code
-                        onContextMenu={(event) => {
-                            event.preventDefault();
-                            deleteComponent(component.id);
-                        }}
+                        onMouseEnter={() => setHovered({ kind: "component", id: component.id })}
+                        onMouseLeave={() => setHovered(null)}
                         // end
                         style={{
                             position: "absolute",
@@ -790,7 +798,9 @@ function Workspace() {
                     />
                 ))}
             </div>
-            <Hintbar hintText = {hintText} showHintbar={showHintbar} />
+            <div className="hintbar" >
+                <h4>{hintText}</h4>
+            </div>
         </div>
 
     )
