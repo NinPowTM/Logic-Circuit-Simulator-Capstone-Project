@@ -5,6 +5,7 @@ import './Sidebar.css';
 import "./SidebarCategories.css";
 import "./Hintbar.css";
 import "./Modal.css";
+// ALL IMAGE IMPORTS START HERE
 import andMain from './images/andmain.png';
 import nandMain from './images/nandmain.png';
 import orMain from "./images/ormain.png";
@@ -18,11 +19,13 @@ import buttonoff from "./images/buttonoff.png";
 import lowsignal from "./images/lowsignal.png";
 import highsignal from "./images/highsignal.png";
 import lightbulboff from "./images/lightbulboff.png";
+import timer from "./images/timer.png";
+// END OF IMAGE IMPORTS
 import React, { useState, useEffect } from "react";
 import { slide as Menu } from 'react-burger-menu';
 import { Collapse } from 'react-collapse';
 
-function Modal ({ isOpen, onClose, children }) {
+function Modal ({ isOpen, onClose, children }) { // Template for toolbar buttons' display box/overlay
     if (!isOpen) return null;
 
     return (
@@ -34,7 +37,7 @@ function Modal ({ isOpen, onClose, children }) {
     );
 }
 
-function Hintbar ({ showHintbar, hintText }) {
+function Hintbar ({ showHintbar, hintText }) { // Template for hintbar that displays a tooltip for whichever component is being hovered over on the sidebar
     if (!showHintbar) return null;
 
     return (
@@ -44,13 +47,16 @@ function Hintbar ({ showHintbar, hintText }) {
     );
 }
 
-function Workspace() {
+function Workspace() { // Basically the main react code
+
+    // useStates for all modals
     const [openNew, setOpenNew] = React.useState(false);
     const [openSave, setOpenSave] = React.useState(false);
     const [openOpen, setOpenOpen] = React.useState(false);
     const [openSettings, setOpenSettings] = React.useState(false);
     const [openHelp, setOpenHelp] = React.useState(false);
 
+    // Handler functions for opening/closing the modals below vvv
     const handleCloseNew = () => {
         setOpenNew(false);
     };
@@ -87,6 +93,7 @@ function Workspace() {
         setOpenHelp(true);
     };
 
+    // Hintbar useState along with handler functions for showing/hiding
     const [showHintbar, setShowHintbar] = React.useState(false);
     const handleShowHintbar = (hintText) => {
         setHintText(hintText);
@@ -97,6 +104,7 @@ function Workspace() {
         setShowHintbar(false);
     }
 
+    // ALL component types (with their labels, amount of inputs they have, if they have an output, and logic) in a 2D array
     const COMPONENT_TYPES = {
         AND:    { label: "AND",    inputs: 2, hasOutput: true,  evaluate: ([a, b]) => a && b },
         NAND:    { label: "NAND",    inputs: 2, hasOutput: true,  evaluate: ([a, b]) => !(a && b) },
@@ -109,8 +117,8 @@ function Workspace() {
         BUTTON: { label: "Button", inputs: 0, hasOutput: true,  evaluate: (inputs, component) => component.pressed },
         LIGHT:  { label: "Light",  inputs: 1, hasOutput: false, evaluate: ([a]) => a },
         SWITCH:   { label: "Switch",   inputs: 0, hasOutput: true, evaluate: (inputs, component) => component.on },
-        LOW: { label: "0", inputs: 0, hasOutput: true, evaluate: () => false },
-        HIGH: { label: "1", inputs: 0, hasOutput: true, evaluate: () => true },
+        LOW: { label: "LOW", inputs: 0, hasOutput: true, evaluate: () => false },
+        HIGH: { label: "HIGH", inputs: 0, hasOutput: true, evaluate: () => true },
         TIMED:    { label: "Timed",    inputs: 0, hasOutput: true, evaluate: (inputs, component, seconds) => seconds % 3 === 0 },
     };
     const SHOWS_STATE = ["LIGHT", "SWITCH", "TIMED"];
@@ -125,6 +133,7 @@ function Workspace() {
     const [isOpenInput, setIsOpenInput] = useState(true);
     const [isOpenOutput, setIsOpenOutput] = useState(true);
 
+    // useState for the text on the hintbar (to be able to change the text dynamically)
     const [hintText, setHintText] = useState("Placeholder!");
 
     // Template for the elements on the sidebar
@@ -168,7 +177,7 @@ function Workspace() {
     };
 
     // how a component looks like. "lit" is only used by the light.
-    function ComponentBox({ type, lit, style, onClick, onMouseDown, onOutputMouseDown }) {
+    function ComponentBox({ type, lit, style, onClick, onMouseDown, onOutputMouseDown, onMouseEnter, onMouseLeave }) {
         const inputCount = COMPONENT_TYPES[type].inputs;
 
         return (
@@ -181,7 +190,7 @@ function Workspace() {
                     position: "relative", // so the dots can be placed on the box's edges
                     width: BOX_WIDTH + "px",
                     height: BOX_HEIGHT + "px",
-                    backgroundColor: lit ? "yellow" : "gray",
+                    backgroundColor: lit ? "yellow" : "black",
                     color: lit ? "black" : "white",
                     display: "flex",
                     alignItems: "center",
@@ -645,6 +654,20 @@ function Workspace() {
                                             height={64}
                                         />
                                         <h3 style={{ position: "absolute", top: "40px", right: "8px" }}>High</h3>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div className="category">
+                                <ul className="category-element">
+                                    <li style={{ position: 'relative', right: '12px' }}>
+                                        <SidebarElement
+                                            hintText={"Timer: Alternates between HIGH and LOW signal in second intervals."}
+                                            type="TIMED"
+                                            imgSrc={timer}
+                                            width={64}
+                                            height={64}
+                                        />
+                                        <h3 style={{ position: "absolute", top: "40px", left: "2px" }}>Timer</h3>
                                     </li>
                                 </ul>
                             </div>
