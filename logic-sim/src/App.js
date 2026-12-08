@@ -175,6 +175,8 @@ function Workspace() {
             <div
                 onClick={onClick}
                 onMouseDown={onMouseDown}
+                onMouseEnter={onMouseEnter} // new
+                onMouseLeave={onMouseLeave} // new
                 style={{
                     position: "relative", // so the dots can be placed on the box's edges
                     width: BOX_WIDTH + "px",
@@ -227,6 +229,24 @@ function Workspace() {
         return () => clearInterval(timer);
     }, []);
 
+    // new code start
+    const [hovered, setHovered] = useState(null);
+
+    useEffect(() => {
+        function handleKey(event) {
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            if (event.key.toLowerCase() !== "d" || !hovered) return;
+
+            if (hovered.kind === "component") deleteComponent(hovered.id);
+            else deleteConnection(hovered.id);
+
+            setHovered(null);
+        }
+
+        window.addEventListener("keydown", handleKey);
+        return () => window.removeEventListener("keydown", handleKey);
+    }, [hovered]); // new code end
+
     function addComponent(event, type) {
         let ID = Date.now();
         const newComponent = {
@@ -235,7 +255,7 @@ function Workspace() {
             x: event.clientX - 35,
             y: event.clientY - 90,
             pressed: false,
-            on: false, // NEW CODE START NEW CODE END
+            on: false, 
         };
 
         setComponents([...components, newComponent]);
@@ -728,10 +748,8 @@ function Workspace() {
 
                             <g // new code start
                             key={connection.id}
-                            onContextMenu={(event) => {
-                                event.preventDefault();
-                                deleteConnection(connection.id);
-                            }}
+                            onMouseEnter={() => setHovered({ kind: "wire", id: connection.id })}
+                            onMouseLeave={() => setHovered(null)}
                             >
                             <line
                                 key={connection.id}
@@ -776,10 +794,8 @@ function Workspace() {
                         onMouseDown={(event) => startDrag(event, component)}
                         onOutputMouseDown={(event) => startConnecting(event, component)}
                         // new code
-                        onContextMenu={(event) => {
-                            event.preventDefault();
-                            deleteComponent(component.id);
-                        }}
+                        onMouseEnter={() => setHovered({ kind: "component", id: component.id })}
+                        onMouseLeave={() => setHovered(null)}
                         // end
                         style={{
                             position: "absolute",
